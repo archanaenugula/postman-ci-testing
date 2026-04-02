@@ -6,7 +6,6 @@ on:
 jobs:
   run-tests:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -15,12 +14,4 @@ jobs:
         run: npm install -g newman
 
       - name: Run Postman Collection
-        run: |
-          newman run "postman/Checking.postman_collection.json" \
-            --env-var "email=${{ secrets.EMAIL }}" \
-            --env-var "password=${{ secrets.PASSWORD }}" \
-            --env-var "baseurl=${{ secrets.BASEURL }}" \
-            --env-var "host=${{ secrets.HOST }}" \
-            --env-var "url=${{ secrets.URL }}" \
-            --env-var "orgid=${{ secrets.ORGID }}" \
-            --bail
+        run: newman run "postman/Checking.postman_collection.json" --env-var "email=${{ secrets.EMAIL }}" --env-var "password=${{ secrets.PASSWORD }}" --env-var "baseurl=${{ secrets.BASEURL }}" --env-var "host=${{ secrets.HOST }}" --env-var "url=${{ secrets.URL }}" --env-var "orgid=${{ secrets.ORGID }}" --bail
