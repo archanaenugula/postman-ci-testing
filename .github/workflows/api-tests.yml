@@ -11,7 +11,14 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Install Newman
-        run: npm install -g newman
+        run: npm install -g newman newman-reporter-htmlextra
 
       - name: Run Postman Collection
-        run: newman run "postman/Checking.postman_collection.json" --env-var "email=${{ secrets.EMAIL }}" --env-var "password=${{ secrets.PASSWORD }}" --env-var "baseurl=${{ secrets.BASEURL }}" --env-var "host=${{ secrets.HOST }}" --env-var "url=${{ secrets.URL }}" --env-var "orgid=${{ secrets.ORGID }}" --bail
+        run: newman run "postman/Checking.postman_collection.json" --env-var "email=${{ secrets.EMAIL }}" --env-var "password=${{ secrets.PASSWORD }}" --env-var "baseurl=${{ secrets.BASEURL }}" --env-var "host=${{ secrets.HOST }}" --env-var "url=${{ secrets.URL }}" --env-var "orgid=${{ secrets.ORGID }}" --reporters cli,htmlextra --reporter-htmlextra-export results/report.html --bail
+
+      - name: Upload Test Report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: newman-report
+          path: results/report.html
