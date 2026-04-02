@@ -1,0 +1,405 @@
+{
+  "info": {
+    "_postman_id": "1410658a-4979-48d4-b81e-fcc3c1f1bb29",
+    "name": "Checking",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "40141158"
+  },
+  "item": [
+    {
+      "name": "Login Copy",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "let jsonData = pm.response.json();\r",
+              "pm.collectionVariables.set(\"accessToken\", jsonData.access);\r",
+              "\r",
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "accept",
+            "value": "application/json, text/plain, */*"
+          },
+          {
+            "key": "accept-language",
+            "value": "en-GB,en-US;q=0.9,en;q=0.8"
+          },
+          {
+            "key": "content-type",
+            "value": "application/json"
+          },
+          {
+            "key": "origin",
+            "value": "https://automate.in.strobes.co"
+          },
+          {
+            "key": "priority",
+            "value": "u=1, i"
+          },
+          {
+            "key": "referer",
+            "value": "https://automate.in.strobes.co/"
+          },
+          {
+            "key": "sec-ch-ua",
+            "value": "\"Chromium\";v=\"140\", \"Not=A?Brand\";v=\"24\", \"Google Chrome\";v=\"140\""
+          },
+          {
+            "key": "sec-ch-ua-mobile",
+            "value": "?0"
+          },
+          {
+            "key": "sec-ch-ua-platform",
+            "value": "\"Windows\""
+          },
+          {
+            "key": "sec-fetch-dest",
+            "value": "empty"
+          },
+          {
+            "key": "sec-fetch-mode",
+            "value": "cors"
+          },
+          {
+            "key": "sec-fetch-site",
+            "value": "same-origin"
+          },
+          {
+            "key": "user-agent",
+            "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+          },
+          {
+            "key": "Cookie",
+            "value": "_ga=GA1.1.657865853.1753361357; hubspotutk=6e9a5d6d6ad88315376f68fff7c29f18; _gcl_au=1.1.188640192.1753362155; __hstc=128589011.6e9a5d6d6ad88315376f68fff7c29f18.1753362154055.1753362154055.1753439071138.2; _ga_B6598YK6KR=GS2.1.s1753439069$o3$g0$t1753439072$j57$l0$h0; csrftoken=q1DFwKUMFocPOpW7hMWKhImq6H1p5leEkb7MkN19YeHExEsDMDj8DiavHKPKA8CF; _clck=jyj3q3%5E2%5Efzn%5E0%5E2031; _ga_4NTBYJD58T=GS2.1.s1758862393$o285$g1$t1758863358$j58$l0$h0; _clsk=sz93j0%5E1758863359001%5E2%5E1%5En.clarity.ms%2Fcollect; _clsk=sz93j0%5E1758863359001%5E2%5E1%5En.clarity.ms%2Fcollect; _clsk=sz93j0%5E1758863359001%5E2%5E1%5En.clarity.ms%2Fcollect; _clsk=sz93j0%5E1758863359001%5E2%5E1%5En.clarity.ms%2Fcollect"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"{{email}}\",\"password\":\"{{password}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{url}}/v1/login/",
+          "host": [
+            "{{url}}"
+          ],
+          "path": [
+            "v1",
+            "login",
+            ""
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Create asset Copy",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const res = pm.response.json();\r",
+              "//test for status code and data presence\r",
+              "pm.test(\"Status code is 200\", function () {\r",
+              "  pm.response.to.have.status(200);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Response has data\", function () {\r",
+              "  pm.expect(res.data, \"data field is missing\").to.exist;\r",
+              "});\r",
+              "\r",
+              "// If GraphQL errors are present, surface them and skip ID extraction\r",
+              "pm.test(\"GraphQL has no errors\", function () {\r",
+              "  pm.expect(res).to.not.have.property(\"errors\");\r",
+              "});\r",
+              "\r",
+              "if (res.errors && res.errors.length) {\r",
+              "  // Optionally log errors or set a variable\r",
+              "  const messages = res.errors.map(e => e.message).join(\" | \");\r",
+              "  pm.collectionVariables.set(\"lastGraphQLError\", messages);\r",
+              "\r",
+              "  // Do NOT try to read createAsset.asset.id if there are errors\r",
+              "} else {\r",
+              "  // Safely navigate to id\r",
+              "  const createAsset = res.data && res.data.createAsset;\r",
+              "  const asset = createAsset && createAsset.asset;\r",
+              "\r",
+              "  pm.test(\"ID should be present in response\", function () {\r",
+              "    pm.expect(asset, \"asset object is missing\").to.exist;\r",
+              "    pm.expect(asset.id, \"id is missing\").to.exist;\r",
+              "    pm.expect(asset.id, \"id is empty\").to.not.be.empty;\r",
+              "  });\r",
+              "\r",
+              "  // collecting id, only if asset & id exist\r",
+              "  if (asset && asset.id) {\r",
+              "    const Id = asset.id;\r",
+              "    pm.collectionVariables.set(\"Id\", Number(Id));\r",
+              "  }\r",
+              "}\r",
+              "\r",
+              "// If you still want to chain to the next request, keep this\r",
+              "// pm.setNextRequest(\"AssetNameUpdate\");\r",
+              "\r",
+              "//id validation\r",
+              "pm.test(\"ID should be present in response\", function () {\r",
+              "    const id = res.data.createAsset.asset.id;\r",
+              "\r",
+              "    pm.expect(id, \"id is missing\").to.exist;\r",
+              "    pm.expect(id, \"id is empty\").to.not.be.empty;\r",
+              "});\r",
+              "\r",
+              "//collecting id\r",
+              "const assetId = res.data.createAsset.asset.id;\r",
+              "pm.collectionVariables.set(\"assetId\", Number(assetId));\r",
+              "\r",
+              "//postman.setNextRequest(\"AssetNameUpdate\");\r",
+              "\r",
+              "//collect type\r",
+              "const assetType = res.data.createAsset.asset.type;\r",
+              "pm.collectionVariables.set(\"assetType\",assetType);\r",
+              "\r",
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, text/plain, */*"
+          },
+          {
+            "key": "Accept-Language",
+            "value": "en-GB,en-US;q=0.9,en;q=0.8"
+          },
+          {
+            "key": "Authorization",
+            "value": "JWT {{accessToken}}"
+          },
+          {
+            "key": "Connection",
+            "value": "keep-alive"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{baseurl}}"
+          },
+          {
+            "key": "Referer",
+            "value": "{{baseurl}}/organizations/{{orgid}}/apps/ctem/assets?query="
+          },
+          {
+            "key": "User-Agent",
+            "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36"
+          },
+          {
+            "key": "app-name",
+            "value": "ctem"
+          },
+          {
+            "key": "Cookie",
+            "value": "_ga=GA1.1.2067825065.1761886268; csrftoken=uwM006LlbJh9Gk0XiIQ1YhuPqTcFaxgL; _clck=1gtv068%5E2%5Eg33%5E0%5E2130; _ga_4NTBYJD58T=GS2.1.s1769589414$o150$g1$t1769590596$j55$l0$h0; _clsk=ydbeo1%5E1769590598560%5E27%5E1%5En.clarity.ms%2Fcollect"
+          }
+        ],
+        "body": {
+          "mode": "graphql",
+          "graphql": {
+            "query": "mutation CreateAssetMutation {\n        createAsset(\n            organizationId: \"{{orgid}}\"\n            name: \"myasseot\"\n            sensitivity: 0\n            exposed: 1\n            type: 1\n            \n            url: \"https://www.sampletest.com\"\n            \n            \n            \n            customFields: \"{\\\"text\\\":\\\"text\\\",\\\"number\\\":2,\\\"date\\\":\\\"2026-02-05\\\",\\\"boolean\\\":\\\"true\\\",\\\"select\\\":\\\"select \\\",\\\"mutliselect\\\":[\\\"multi\\\"],\\\"email\\\":\\\"email@strobes.co\\\",\\\"user\\\":[],\\\"url\\\":\\\"http://uurl.co\\\",\\\"richtext\\\":\\\"richtext\\\"}\"\n            \n           \n        ) {\n            asset {\n                id\n                name\n                target\n                data\n                cloudType\n                type\n            }\n        }}",
+            "variables": ""
+          }
+        },
+        "url": {
+          "raw": "{{url}}/graphql/",
+          "host": [
+            "{{url}}"
+          ],
+          "path": [
+            "graphql",
+            ""
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Create asset",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, text/plain, */*"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "en-GB,en-US;q=0.9,en;q=0.8"
+              },
+              {
+                "key": "Authorization",
+                "value": "JWT {{accessToken}}"
+              },
+              {
+                "key": "Connection",
+                "value": "keep-alive"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{baseurl}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{baseurl}}/organizations/{{orgid}}/apps/ctem/assets?query="
+              },
+              {
+                "key": "User-Agent",
+                "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36"
+              },
+              {
+                "key": "app-name",
+                "value": "ctem"
+              },
+              {
+                "key": "Cookie",
+                "value": "_ga=GA1.1.2067825065.1761886268; csrftoken=uwM006LlbJh9Gk0XiIQ1YhuPqTcFaxgL; _clck=1gtv068%5E2%5Eg33%5E0%5E2130; _ga_4NTBYJD58T=GS2.1.s1769589414$o150$g1$t1769590596$j55$l0$h0; _clsk=ydbeo1%5E1769590598560%5E27%5E1%5En.clarity.ms%2Fcollect"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "mutation CreateAssetMutation {\n        createAsset(\n            organizationId: \"{{orgid}}\"\n            name: \"myasseot\"\n            sensitivity: 0\n            exposed: 1\n            type: 1\n            \n            url: \"https://www.sampletest.com\"\n            \n            \n            \n            customFields: \"{\\\"text\\\":\\\"text\\\",\\\"number\\\":2,\\\"date\\\":\\\"2026-02-05\\\",\\\"boolean\\\":\\\"true\\\",\\\"select\\\":\\\"select \\\",\\\"mutliselect\\\":[\\\"multi\\\"],\\\"email\\\":\\\"email@strobes.co\\\",\\\"user\\\":[],\\\"url\\\":\\\"http://uurl.co\\\",\\\"richtext\\\":\\\"richtext\\\"}\"\n            \n           \n        ) {\n            asset {\n                id\n                name\n                target\n                data\n                cloudType\n                type\n            }\n        }}",
+                "variables": ""
+              }
+            },
+            "url": {
+              "raw": "{{url}}/graphql/",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "graphql",
+                ""
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": null,
+          "header": [
+            {
+              "key": "Server",
+              "value": "nginx/1.27.1"
+            },
+            {
+              "key": "Date",
+              "value": "Wed, 18 Mar 2026 04:55:28 GMT"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Content-Length",
+              "value": "230"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "vary",
+              "value": "Cookie, Accept, origin"
+            },
+            {
+              "key": "allow",
+              "value": "GET, POST, OPTIONS"
+            },
+            {
+              "key": "x-frame-options",
+              "value": "DENY"
+            },
+            {
+              "key": "x-content-type-options",
+              "value": "nosniff"
+            },
+            {
+              "key": "referrer-policy",
+              "value": "same-origin"
+            },
+            {
+              "key": "cross-origin-opener-policy",
+              "value": "same-origin"
+            },
+            {
+              "key": "access-control-allow-origin",
+              "value": "http://pika.in.strobes.cool"
+            },
+            {
+              "key": "access-control-allow-credentials",
+              "value": "true"
+            },
+            {
+              "key": "access-control-expose-headers",
+              "value": "Content-Disposition"
+            },
+            {
+              "key": "set-cookie",
+              "value": "csrftoken=uwM006LlbJh9Gk0XiIQ1YhuPqTcFaxgL; expires=Wed, 17 Mar 2027 04:55:28 GMT; Max-Age=31449600; Path=/; SameSite=Lax"
+            },
+            {
+              "key": "X-Frame-Options",
+              "value": "SAMEORIGIN"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n    \"data\": {\n        \"createAsset\": {\n            \"asset\": {\n                \"id\": \"9725\",\n                \"name\": \"myasseot\",\n                \"target\": \"https://www.sampletest.com\",\n                \"data\": \"{\\\"ipaddress\\\": null, \\\"hostname\\\": null, \\\"os\\\": null, \\\"cpe\\\": null, \\\"mac_address\\\": null}\",\n                \"cloudType\": 1,\n                \"type\": 1\n            }\n        }\n    }\n}"
+        }
+      ]
+    }
+  ]
+}
